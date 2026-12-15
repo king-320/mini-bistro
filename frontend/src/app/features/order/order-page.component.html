@@ -1,0 +1,283 @@
+<div class="order-layout">
+  <section class="menu-section">
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <h1>{{ i18n.t('order.title') }}</h1>
+          <p class="muted">{{ i18n.t('order.subtitle') }}</p>
+        </div>
+        <span class="total-pill">{{ i18n.t('order.itemsCount', { count: totalCount() }) }}</span>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-group">
+          <input
+            type="text"
+            class="form-control"
+            [placeholder]="i18n.t('order.searchPlaceholder')"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+            (keyup.enter)="applyFilters()"
+          />
+          <button type="button" class="btn btn-primary" (click)="applyFilters()">
+            {{ i18n.t('common.search') }}
+          </button>
+          @if (search().length > 0) {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="search.set(''); applyFilters()"
+            >
+              {{ i18n.t('common.clear') }}
+            </button>
+          }
+        </div>
+
+        <div class="category-bar">
+          <div class="category-chips">
+            <button
+              type="button"
+              class="chip"
+              [class.chip-active]="category() === ''"
+              (click)="setCategory('')"
+            >
+              {{ i18n.t('common.all') }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [class.chip-active]="category() === 'Food'"
+              (click)="setCategory('Food')"
+            >
+              {{ i18n.t('common.food') }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [class.chip-active]="category() === 'Drink'"
+              (click)="setCategory('Drink')"
+            >
+              {{ i18n.t('common.drink') }}
+            </button>
+          </div>
+
+          <label class="page-size-select">
+            <span class="muted">{{ i18n.t('common.perPage') }}</span>
+            <select
+              class="form-control"
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+            >
+              <option [value]="6">6</option>
+              <option [value]="10">10</option>
+              <option [value]="12">12</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      @if (menuError()) {
+        <div class="alert alert-error">
+          <span>{{ menuError() }}</span>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="loadMenu()">
+            {{ i18n.t('common.retry') }}
+          </button>
+        </div>
+      }
+
+      @if (isLoadingMenu()) {
+        <p class="state-box muted">{{ i18n.t('common.loadingMenu') }}</p>
+      } @else if (items().length === 0) {
+        <p class="state-box muted">{{ i18n.t('order.noItems') }}</p>
+      } @else {
+        <div class="menu-grid">
+          @for (item of items(); track item.id) {
+            <article class="menu-card" [class.menu-card-unavailable]="!item.isAvailable">
+              <div class="menu-card-top">
+                <span
+                  class="badge"
+                  [class.badge-food]="item.category === 'Food'"
+                  [class.badge-drink]="item.category === 'Drink'"
+                >
+                  {{ i18n.categoryLabel(item.category) }}
+                </span>
+                <span
+                  class="badge"
+                  [class.badge-available]="item.isAvailable"
+                  [class.badge-unavailable]="!item.isAvailable"
+                >
+                  {{ item.isAvailable ? i18n.t('common.available') : i18n.t('common.unavailable') }}
+                </span>
+              </div>
+
+              <h3 class="menu-card-title">{{ item.name }}</h3>
+
+              <div class="menu-card-footer">
+                <span class="price">
+                  {{ item.price | number: '1.2-2' }} {{ i18n.t('common.currency') }}
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="!item.isAvailable"
+                  (click)="addToCart(item)"
+                >
+                  @if (getCartQuantity(item.id) > 0) {
+                    {{ i18n.t('order.addCount', { count: getCartQuantity(item.id) }) }}
+                  } @else {
+                    {{ i18n.t('order.add') }}
+                  }
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          [totalCount]="totalCount()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    </div>
+  </section>
+
+  <aside class="cart-section">
+    <div class="card cart-card">
+      <div class="section-header">
+        <h2>{{ i18n.t('order.cartTitle', { count: cartItemCount() }) }}</h2>
+        @if (cart().length > 0) {
+          <button type="button" class="btn btn-sm btn-secondary" (click)="clearCart()">
+            {{ i18n.t('common.clear') }}
+          </button>
+        }
+      </div>
+
+      <div class="promo-box">
+        <strong>{{ i18n.t('order.promoLabel') }}</strong>
+        {{ i18n.t('order.promoRule', { threshold: discountThreshold, cap: maxDiscountCap }) }}
+        @if (cart().length > 0) {
+          @if (pricing().discountQualified && pricing().discount > 0) {
+            <div class="promo-status promo-unlocked">
+              {{ i18n.t('order.promoUnlocked', { amount: pricing().discount.toFixed(2) }) }}
+            </div>
+          } @else if (pricing().discountQualified && pricing().foodSubtotal === 0) {
+            <div class="promo-status">
+              {{ i18n.t('order.promoDrinksOnly', { threshold: discountThreshold }) }}
+            </div>
+          } @else {
+            <div class="promo-status">
+              {{ i18n.t('order.promoRemaining', { amount: pricing().amountRemainingForDiscount.toFixed(2) }) }}
+            </div>
+          }
+        }
+      </div>
+
+      @if (orderError()) {
+        <div class="alert alert-error">
+          <span>{{ orderError() }}</span>
+        </div>
+      }
+
+      @if (cart().length === 0) {
+        <p class="state-box muted">{{ i18n.t('order.cartEmpty') }}</p>
+      } @else {
+        <ul class="cart-list">
+          @for (entry of cart(); track entry.menuItem.id) {
+            <li class="cart-row">
+              <div class="cart-row-info">
+                <div class="cart-row-name">{{ entry.menuItem.name }}</div>
+                <div class="muted cart-row-meta">
+                  {{ i18n.categoryLabel(entry.menuItem.category) }} ·
+                  {{ entry.menuItem.price | number: '1.2-2' }} {{ i18n.t('common.currency') }}
+                </div>
+              </div>
+
+              <div class="qty-controls">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-secondary"
+                  (click)="updateQuantity(entry.menuItem.id, -1)"
+                >
+                  -
+                </button>
+                <span class="qty-value">{{ entry.quantity }}</span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-secondary"
+                  (click)="updateQuantity(entry.menuItem.id, 1)"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-secondary"
+                  (click)="removeFromCart(entry.menuItem.id)"
+                >
+                  x
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <div class="totals-box">
+          <div class="total-line">
+            <span>{{ i18n.t('order.subtotal') }}</span>
+            <span>{{ pricing().subtotal | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+          </div>
+          <div class="total-line" [class.discount-line]="pricing().discount > 0">
+            <span>{{ i18n.t('order.foodDiscount') }}</span>
+            <span>-{{ pricing().discount | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+          </div>
+          <div class="total-line grand-total">
+            <span>{{ i18n.t('order.estimatedTotal') }}</span>
+            <span>{{ pricing().total | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary submit-btn"
+          [disabled]="isSubmittingOrder()"
+          (click)="placeOrder()"
+        >
+          {{ isSubmittingOrder() ? i18n.t('order.placingOrder') : i18n.t('order.placeOrder') }}
+        </button>
+      }
+
+      @if (lastCreatedOrder(); as order) {
+        <div class="receipt-box">
+          <div class="receipt-header">
+            <strong>{{ i18n.t('order.confirmed', { id: order.id }) }}</strong>
+            <span class="muted">{{ order.createdAt | date: 'short' }}</span>
+          </div>
+          <div class="receipt-lines">
+            @for (line of order.items; track line.id) {
+              <div class="receipt-line">
+                <span>{{ line.quantity }}x {{ line.menuItemName }}</span>
+                <span>{{ line.lineTotal | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+              </div>
+            }
+          </div>
+          <div class="receipt-totals">
+            <div>
+              <span>{{ i18n.t('order.subtotal') }}:</span>
+              <span>{{ order.subtotal | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+            </div>
+            <div>
+              <span>{{ i18n.t('orders.discount') }}</span>
+              <span>-{{ order.discount | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+            </div>
+            <div class="receipt-grand">
+              <span>{{ i18n.t('order.serverTotal') }}</span>
+              <span>{{ order.total | number: '1.2-2' }} {{ i18n.t('common.currency') }}</span>
+            </div>
+          </div>
+          <a routerLink="/orders" class="receipt-link">{{ i18n.t('order.viewHistory') }}</a>
+        </div>
+      }
+    </div>
+  </aside>
+</div>

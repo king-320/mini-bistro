@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MiniBistro.API/MiniBistro.API.csproj" />
+  <Project Path="MiniBistro.Application/MiniBistro.Application.csproj" />
+  <Project Path="MiniBistro.Domain/MiniBistro.Domain.csproj" />
+  <Project Path="MiniBistro.Infrastructure/MiniBistro.Infrastructure.csproj" />
+</Solution>

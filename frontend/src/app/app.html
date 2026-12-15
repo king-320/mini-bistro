@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/order" class="brand">
+      <span class="brand-dot"></span>
+      <span>{{ i18n.t('brand.name') }}</span>
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/order" routerLinkActive="nav-active">{{ i18n.t('nav.order') }}</a>
+      <a routerLink="/menu-admin" routerLinkActive="nav-active">{{ i18n.t('nav.menuAdmin') }}</a>
+      <a routerLink="/orders" routerLinkActive="nav-active">{{ i18n.t('nav.orders') }}</a>
+      <button type="button" class="lang-btn" (click)="i18n.toggleLanguage()">
+        {{ i18n.t('lang.switch') }}
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-container">
+  <router-outlet />
+</main>

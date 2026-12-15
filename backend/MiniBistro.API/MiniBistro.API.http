@@ -1,0 +1,49 @@
+@MiniBistro.API_HostAddress = http://localhost:5235
+
+### 1. جلب القائمة مع البحث والتصفية والترقيم
+GET {{MiniBistro.API_HostAddress}}/api/menu?page=1&pageSize=10
+Accept: application/json
+
+### 2. جلب صنف محدد
+GET {{MiniBistro.API_HostAddress}}/api/menu/1
+Accept: application/json
+
+### 3. إضافة صنف جديد
+POST {{MiniBistro.API_HostAddress}}/api/menu
+Content-Type: application/json
+
+{
+  "name": "Chocolate Cake",
+  "category": "Food",
+  "price": 85.00,
+  "isAvailable": true
+}
+
+### 4. تحديث صنف موجود
+PUT {{MiniBistro.API_HostAddress}}/api/menu/13
+Content-Type: application/json
+
+{
+  "name": "Premium Chocolate Cake",
+  "category": "Food",
+  "price": 95.00,
+  "isAvailable": true
+}
+
+### 5. حذف صنف
+DELETE {{MiniBistro.API_HostAddress}}/api/menu/13
+
+### 6. إنشاء طلب جديد
+POST {{MiniBistro.API_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 8, "quantity": 1 }
+  ]
+}
+
+### 7. جلب جميع الطلبات (من الأحدث للأقدم)
+GET {{MiniBistro.API_HostAddress}}/api/orders
+Accept: application/json

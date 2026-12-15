@@ -1,0 +1,237 @@
+<div class="admin-layout">
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h1>
+          {{
+            editingId() === null
+              ? i18n.t('admin.addTitle')
+              : i18n.t('admin.editTitle', { id: editingId()! })
+          }}
+        </h1>
+        <p class="muted">{{ i18n.t('admin.subtitle') }}</p>
+      </div>
+      @if (editingId() !== null) {
+        <button type="button" class="btn btn-sm btn-secondary" (click)="resetForm()">
+          {{ i18n.t('admin.cancelEdit') }}
+        </button>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="errorMessage.set(null)">
+          {{ i18n.t('common.dismiss') }}
+        </button>
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="successMessage.set(null)">
+          {{ i18n.t('common.dismiss') }}
+        </button>
+      </div>
+    }
+
+    <form class="item-form" (ngSubmit)="saveItem()">
+      <div class="form-field">
+        <label for="item-name">{{ i18n.t('admin.name') }}</label>
+        <input
+          id="item-name"
+          name="name"
+          type="text"
+          class="form-control"
+          maxlength="100"
+          [placeholder]="i18n.t('admin.namePlaceholder')"
+          [ngModel]="formName()"
+          (ngModelChange)="formName.set($event)"
+          required
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="item-category">{{ i18n.t('admin.category') }}</label>
+        <select
+          id="item-category"
+          name="category"
+          class="form-control"
+          [ngModel]="formCategory()"
+          (ngModelChange)="onFormCategoryChange($event)"
+        >
+          <option value="Food">{{ i18n.t('common.food') }}</option>
+          <option value="Drink">{{ i18n.t('common.drink') }}</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="item-price">{{ i18n.t('admin.price') }}</label>
+        <input
+          id="item-price"
+          name="price"
+          type="number"
+          step="0.01"
+          min="0.01"
+          max="100000"
+          class="form-control"
+          placeholder="0.00"
+          [ngModel]="formPrice()"
+          (ngModelChange)="formPrice.set($event === null || $event === undefined ? '' : '' + $event)"
+          required
+        />
+      </div>
+
+      <div class="form-field checkbox-field">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            name="isAvailable"
+            [ngModel]="formIsAvailable()"
+            (ngModelChange)="formIsAvailable.set($event)"
+          />
+          <span>{{ i18n.t('admin.availableForOrders') }}</span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+          @if (isSaving()) {
+            {{ i18n.t('admin.saving') }}
+          } @else if (editingId() === null) {
+            {{ i18n.t('admin.createBtn') }}
+          } @else {
+            {{ i18n.t('admin.saveBtn') }}
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="table-toolbar">
+      <h2>{{ i18n.t('admin.catalogTitle', { count: totalCount() }) }}</h2>
+      <div class="toolbar-controls">
+        <input
+          type="text"
+          class="form-control"
+          [placeholder]="i18n.t('admin.searchPlaceholder')"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          (keyup.enter)="applyFilters()"
+        />
+        <select
+          class="form-control"
+          [ngModel]="categoryFilter()"
+          (ngModelChange)="onCategoryFilterChange($event)"
+        >
+          <option value="">{{ i18n.t('admin.allCategories') }}</option>
+          <option value="Food">{{ i18n.t('common.food') }}</option>
+          <option value="Drink">{{ i18n.t('common.drink') }}</option>
+        </select>
+        <button type="button" class="btn btn-secondary" (click)="applyFilters()">
+          {{ i18n.t('admin.filterBtn') }}
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <p class="state-box muted">{{ i18n.t('common.loadingMenu') }}</p>
+    } @else if (items().length === 0) {
+      <p class="state-box muted">{{ i18n.t('admin.noItems') }}</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ i18n.t('admin.colId') }}</th>
+              <th>{{ i18n.t('admin.colName') }}</th>
+              <th>{{ i18n.t('admin.colCategory') }}</th>
+              <th>{{ i18n.t('admin.colPrice') }}</th>
+              <th>{{ i18n.t('admin.colStatus') }}</th>
+              <th>{{ i18n.t('admin.colActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td class="muted">#{{ item.id }}</td>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge-food]="item.category === 'Food'"
+                    [class.badge-drink]="item.category === 'Drink'"
+                  >
+                    {{ i18n.categoryLabel(item.category) }}
+                  </span>
+                </td>
+                <td>{{ item.price | number: '1.2-2' }} {{ i18n.t('common.currency') }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge-available]="item.isAvailable"
+                    [class.badge-unavailable]="!item.isAvailable"
+                  >
+                    {{ item.isAvailable ? i18n.t('common.available') : i18n.t('common.unavailable') }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="startEdit(item)"
+                    >
+                      {{ i18n.t('admin.edit') }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="toggleAvailability(item)"
+                    >
+                      {{ item.isAvailable ? i18n.t('admin.disable') : i18n.t('admin.enable') }}
+                    </button>
+
+                    @if (confirmingDeleteId() === item.id) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        [disabled]="deletingId() === item.id"
+                        (click)="confirmDelete(item)"
+                      >
+                        {{ deletingId() === item.id ? i18n.t('admin.deleting') : i18n.t('admin.confirm') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-secondary"
+                        (click)="confirmingDeleteId.set(null)"
+                      >
+                        {{ i18n.t('admin.cancel') }}
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        (click)="confirmingDeleteId.set(item.id)"
+                      >
+                        {{ i18n.t('admin.delete') }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-pagination
+        [page]="page()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    }
+  </section>
+</div>
