@@ -92,17 +92,36 @@
               </td>
               <td>
                 <div class="row-actions">
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="adjustTarget.set(product)">
-                    {{ i18n.t('actionAdjust') }}
+                  <button type="button" class="btn btn-action btn-action-adjust" (click)="adjustTarget.set(product)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span>{{ i18n.t('actionAdjust') }}</span>
                   </button>
-                  <a class="btn btn-ghost btn-sm" [routerLink]="['/products', product.id, 'movements']">
-                    {{ i18n.t('actionMovements') }}
+                  <a class="btn btn-action btn-action-movements" [routerLink]="['/products', product.id, 'movements']">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>{{ i18n.t('actionMovements') }}</span>
                   </a>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(product)">
-                    {{ i18n.t('actionEdit') }}
+                  <button type="button" class="btn btn-action btn-action-edit" (click)="openEdit(product)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    <span>{{ i18n.t('actionEdit') }}</span>
                   </button>
-                  <button type="button" class="btn btn-ghost btn-sm btn-text-danger" (click)="deleteTarget.set(product)">
-                    {{ i18n.t('actionDelete') }}
+                  <button type="button" class="btn btn-action btn-action-delete" (click)="deleteTarget.set(product)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                    <span>{{ i18n.t('actionDelete') }}</span>
                   </button>
                 </div>
               </td>

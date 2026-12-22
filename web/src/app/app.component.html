@@ -1,13 +1,36 @@
 <div class="app-shell">
-  <aside id="app-sidebar" class="app-sidebar" [class.is-open]="mobileNavOpen()">
+  <aside
+    id="app-sidebar"
+    class="app-sidebar"
+    [class.is-open]="mobileNavOpen()"
+    [class.is-collapsed]="sidebarCollapsed()"
+  >
     <div class="sidebar-header">
-      <a class="brand" routerLink="/products" (click)="closeMobileNav()">
+      <a class="brand" routerLink="/products" (click)="closeMobileNav()" [title]="i18n.t('brand')">
         <span class="brand-mark" aria-hidden="true">MS</span>
         <span class="brand-text">
           <span class="brand-name">{{ i18n.t('brand') }}</span>
           <span class="brand-subtitle">{{ i18n.t('brandSubtitle') }}</span>
         </span>
       </a>
+
+      <button
+        type="button"
+        class="sidebar-toggle"
+        (click)="toggleSidebarCollapsed()"
+        [attr.aria-expanded]="!sidebarCollapsed()"
+        [title]="sidebarCollapsed() ? i18n.t('expandSidebarAria') : i18n.t('collapseSidebarAria')"
+      >
+        <span class="visually-hidden">
+          {{ sidebarCollapsed() ? i18n.t('expandSidebarAria') : i18n.t('collapseSidebarAria') }}
+        </span>
+        <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+          <path d="m14 10 2 2-2 2" />
+        </svg>
+      </button>
+
       <button
         type="button"
         class="sidebar-close"
@@ -19,20 +42,73 @@
     </div>
 
     <nav class="main-nav" [attr.aria-label]="i18n.t('navMenuAria')">
-      <a routerLink="/products" routerLinkActive="is-active" (click)="closeMobileNav()">
-        {{ i18n.t('navProducts') }}
+      <a
+        routerLink="/products"
+        routerLinkActive="is-active"
+        (click)="closeMobileNav()"
+        [title]="sidebarCollapsed() ? i18n.t('navProducts') : ''"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+          <path d="m3.3 7 8.7 5 8.7-5" />
+          <path d="M12 22V12" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('navProducts') }}</span>
       </a>
-      <a routerLink="/stock/receive" routerLinkActive="is-active" (click)="closeMobileNav()">
-        {{ i18n.t('navReceive') }}
+      <a
+        routerLink="/stock/receive"
+        routerLinkActive="is-active"
+        (click)="closeMobileNav()"
+        [title]="sidebarCollapsed() ? i18n.t('navReceive') : ''"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14a2 2 0 0 0 2-2v-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('navReceive') }}</span>
       </a>
-      <a routerLink="/stock/issue" routerLinkActive="is-active" (click)="closeMobileNav()">
-        {{ i18n.t('navIssue') }}
+      <a
+        routerLink="/stock/issue"
+        routerLinkActive="is-active"
+        (click)="closeMobileNav()"
+        [title]="sidebarCollapsed() ? i18n.t('navIssue') : ''"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 15V3" />
+          <path d="m7 8 5-5 5 5" />
+          <path d="M5 21h14a2 2 0 0 0 2-2v-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('navIssue') }}</span>
       </a>
-      <a routerLink="/movements" routerLinkActive="is-active" (click)="closeMobileNav()">
-        {{ i18n.t('navMovements') }}
+      <a
+        routerLink="/movements"
+        routerLinkActive="is-active"
+        (click)="closeMobileNav()"
+        [title]="sidebarCollapsed() ? i18n.t('navMovements') : ''"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('navMovements') }}</span>
       </a>
-      <a routerLink="/reports/valuation" routerLinkActive="is-active" (click)="closeMobileNav()">
-        {{ i18n.t('navValuation') }}
+      <a
+        routerLink="/reports/valuation"
+        routerLinkActive="is-active"
+        (click)="closeMobileNav()"
+        [title]="sidebarCollapsed() ? i18n.t('navValuation') : ''"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18" />
+          <path d="M7 16v-4" />
+          <path d="M12 16V8" />
+          <path d="M17 16v-6" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('navValuation') }}</span>
       </a>
     </nav>
 
@@ -42,8 +118,15 @@
         class="lang-btn"
         (click)="i18n.toggleLanguage()"
         [attr.aria-label]="i18n.t('switchLanguageAria')"
+        [title]="i18n.t('switchLanguageAria')"
       >
-        {{ i18n.t('switchLanguage') }}
+        <svg class="lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3a14 14 0 0 1 0 18" />
+          <path d="M12 3a14 14 0 0 0 0 18" />
+        </svg>
+        <span class="nav-label">{{ i18n.t('switchLanguage') }}</span>
       </button>
     </div>
   </aside>

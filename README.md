@@ -16,8 +16,6 @@ MiniStock/
 │   ├── MiniStock.API/             # Thin controllers, ProblemDetails middleware, CORS, OpenAPI
 │   └── MiniStock.Tests/           # xUnit unit + real SQLite integration & concurrency tests
 ├── web/                           # Angular 22 Standalone app (lazy-loaded routes, CSS logical properties)
-├── docs/tasks/                    # Detailed implementation plans & verification logs (Tasks 1.1–6.1)
-├── Specket.md                     # Governing specification & phase tracking log
 ├── .gitignore
 └── README.md
 ```
@@ -150,11 +148,11 @@ npm run build
 
 ## Frontend Screens & UX
 
-- **Responsive Sidebar App Shell:** Fixed sidebar on desktop positioned using CSS logical properties (**right in Arabic RTL**, **left in English LTR**), collapsing into a slide-in drawer with a compact top bar at `<= 860px`. Includes instant **AR ↔ EN** toggle (persisted in `localStorage`), toast notifications, and lazy-loaded routes.
+- **Responsive Collapsible Sidebar App Shell:** Fixed sidebar on desktop positioned using CSS logical properties (**right in Arabic RTL**, **left in English LTR**), collapsible between an expanded `244px` menu and a compact `74px` icon-only rail (persisted in `localStorage`), and transforming into a slide-in drawer with a compact top bar at `<= 860px`. Styled with **`Cairo`** + **`Plus Jakarta Sans`** typography, color-coded pill action buttons with inline SVG icons, instant **AR ↔ EN** toggle, toast notifications, and lazy-loaded routes.
 - **Products (`/products`):** Debounced search, `lowStockOnly` switch, server-side pagination, low-stock badges, Create/Edit Reactive Form modals, Delete confirmation modal, and Stocktake (`Adjust`) modal.
 - **Receive / Issue (`/stock/receive`, `/stock/issue`):** Single reusable component driven by route mode with dynamic `FormArray` lines, row-level server error mapping (`rowId`), double-submit prevention, and no `unitCost` field anywhere in `issue` mode. Dynamic form labels wrap each control via `<label class="field-wrap" [attr.for]="...">` alongside `[id]` for full accessibility and clean static analysis.
 - **Movements (`/movements`, `/products/:id/movements`):** Product selector, route ID validation, distinct visual badges for `Receive` / `Issue` / `Adjust`, UTC timestamps formatted cleanly, and pagination.
-- **Valuation (`/reports/valuation`):** Grand total KPI card, product count, rounding rule note, 2-decimal valuation table with footer total, and refresh action.
+- **Valuation (`/reports/valuation`):** Grand total KPI card, product count, 2-decimal valuation table with footer total, and refresh action.
 
 ---
 
@@ -168,5 +166,15 @@ npm run build
 - **Single-origin CORS `Vary: Origin`:** ASP.NET Core `CorsService` omits `Vary: Origin` for single-origin policies while still sending `Access-Control-Allow-Origin: http://localhost:4200` on `200`/`400`/`404`/`409` responses. `ExceptionHandlingMiddleware` preserves all `Access-Control-*` and `Vary` headers across `Response.Clear()`.
 - **Display rounding note:** `roundQuantityForDisplay` in the frontend uses JS `Math.round` (rounds `-1.2345` toward `+∞` to `-1.234`) strictly for preview display; all authoritative financial math runs on the backend with C# `decimal` and `MidpointRounding.AwayFromZero`.
 - **Lean dependencies:** Zero third-party runtime/UI libraries added (no AutoMapper, FluentValidation, Moq, FluentAssertions, Angular Material, or Tailwind). `xUnit` (backend) and `vitest`/`jsdom` (frontend) are strictly test/dev dependencies and are excluded from production bundles.
-- **TypeScript 6.0.3 compatibility:** `web/tsconfig.json` explicitly configures `"module": "ES2022"`, `"moduleResolution": "bundler"`, and `"strict": true` alongside `web/.vscode/settings.json` for seamless IDE and CLI builds.
-- **Task 5.4 browser automation note:** Automated interactive clicking via `chrome_devtools` could not connect due to missing `DevToolsActivePort` (`ENOENT` in the default Chrome profile); backend/frontend integration was verified via live HTTP/CORS checks across all 6 SPA routes and API endpoints, plus manual browser inspection.
+- **TypeScript 6.0.3 compatibility:** `web/tsconfig.json` explicitly configures `"module": "ES2022"`, `"moduleResolution": "bundler"`, `"strict": true`, and `"forceConsistentCasingInFileNames": true` (also enabled in `tsconfig.app.json` and `tsconfig.spec.json`) alongside `web/.vscode/settings.json` for seamless IDE, cross-OS, and CLI builds.
+
+---
+
+## What Was Skipped
+
+To keep the assessment focused, accurate, and thoroughly tested within the time box, the following items were intentionally omitted:
+
+- **Authentication & Role-Based Access Control:** Not requested in the specification; skipped so effort stayed focused on costing accuracy, transactional safety, concurrency enforcement, and automated tests.
+- **Multi-Warehouse, Supplier Management & CSV/PDF Exports:** Out of scope for the core single-kitchen inventory workflow.
+- **Dockerization & Cloud CI/CD Pipelines:** Kept local-first (`dotnet run` + `npm start` with automatic SQLite migration and seeding) for straightforward local evaluation.
+- **Automated Interactive Browser E2E Suite (Playwright/Cypress):** Automated Chrome DevTools UI clicking could not connect locally (`DevToolsActivePort` `ENOENT` in the default Chrome profile); integration was verified instead through live HTTP/CORS checks across all 6 SPA routes and API endpoints, `80` backend xUnit tests (including real parallel SQLite concurrency), `40` frontend Vitest unit tests, and manual browser inspection.
