@@ -1,0 +1,220 @@
+<section class="page-card">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ pageTitle() }}</h1>
+      <p class="page-description">{{ pageHint() }}</p>
+    </div>
+    <span class="mode-pill" [class.is-receive]="isReceive()" [class.is-issue]="!isReceive()">
+      {{ isReceive() ? i18n.t('stockModeReceive') : i18n.t('stockModeIssue') }}
+    </span>
+  </div>
+
+  @if (lastResult(); as result) {
+    <div class="result-card" role="status">
+      <div class="result-header">
+        <h2 class="result-title">{{ i18n.t('resultSummaryTitle') }}</h2>
+        <button
+          type="button"
+          class="modal-close"
+          (click)="dismissResult()"
+          [attr.aria-label]="i18n.t('close')"
+        >
+          ×
+        </button>
+      </div>
+      <div class="result-meta">
+        <span>{{ i18n.tf('resultMovementsCount', result.movements.length) }}</span>
+        @if (result.reference) {
+          <span>{{ i18n.tf('resultReferenceLabel', result.reference) }}</span>
+        }
+      </div>
+      @if (result.updatedProducts.length > 0) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ i18n.t('colCode') }}</th>
+                <th>{{ i18n.t('colName') }}</th>
+                <th class="num">{{ i18n.t('colQty') }}</th>
+                <th class="num">{{ i18n.t('colAvgCost') }}</th>
+                <th>{{ i18n.t('colActions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (updated of result.updatedProducts; track updated.id) {
+                <tr>
+                  <td class="code-cell">{{ updated.code }}</td>
+                  <td>{{ updated.name }}</td>
+                  <td class="num">{{ qty(updated.quantityOnHand) }} {{ updated.unit }}</td>
+                  <td class="num">{{ cost(updated.averageCost) }}</td>
+                  <td>
+                    <a class="btn btn-ghost btn-sm" [routerLink]="['/products', updated.id, 'movements']">
+                      {{ i18n.t('actionMovements') }}
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="result-links">
+        <a class="btn btn-secondary btn-sm" routerLink="/reports/valuation">
+          {{ i18n.t('viewValuationLink') }}
+        </a>
+      </div>
+    </div>
+  }
+
+  @if (productsError(); as err) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ err.title }}</strong>
+      <span>{{ err.message }}</span>
+      @if (err.traceId) {
+        <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+      }
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="loadProducts()">
+          {{ i18n.t('retry') }}
+        </button>
+      </div>
+    </div>
+  } @else if (productsLoading() && products().length === 0) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{ i18n.t('loadingProducts') }}</span>
+    </div>
+  } @else {
+    @if (productsTruncated()) {
+      <div class="alert alert-warning" role="status">
+        {{ i18n.tf('productsTruncatedWarning', productsTotalCount(), products().length) }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (submitError(); as err) {
+        <div class="alert alert-error" role="alert">
+          <strong>{{ err.title }}</strong>
+          <span>{{ err.message }}</span>
+          @if (err.traceId) {
+            <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+          }
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="stock-reference">{{ i18n.t('fieldReference') }}</label>
+        <input
+          id="stock-reference"
+          class="form-control"
+          type="text"
+          formControlName="reference"
+          autocomplete="off"
+          [placeholder]="i18n.t('referencePlaceholder')"
+          [class.is-invalid]="referenceMessages().length > 0"
+        />
+        <app-field-errors [messages]="referenceMessages()" />
+      </div>
+
+      <div class="page-header">
+        <h2 class="lines-heading">{{ i18n.t('linesSectionTitle') }}</h2>
+        <button type="button" class="btn btn-secondary btn-sm" [disabled]="isSubmitting()" (click)="addLine()">
+          + {{ i18n.t('addLine') }}
+        </button>
+      </div>
+
+      @if (linesTopErrors().length > 0) {
+        <app-field-errors [messages]="linesTopErrors()" />
+      }
+
+      <div class="lines-list">
+        @for (row of lineRows(); track row.rowId; let i = $index) {
+          <div class="line-card" [formGroup]="row.group">
+            <div class="line-header">
+              <span class="line-title">{{ i18n.tf('lineNumber', i + 1) }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-text-danger"
+                [disabled]="isSubmitting() || lineRows().length <= 1"
+                (click)="removeLine(row.rowId)"
+              >
+                {{ i18n.t('removeLine') }}
+              </button>
+            </div>
+
+            <div class="line-grid" [class.has-cost]="isReceive()">
+              <div class="form-group">
+                <label class="field-wrap" [attr.for]="'line-product-' + row.rowId">
+                  <span class="form-label">{{ i18n.t('fieldProduct') }}</span>
+                  <select
+                    [id]="'line-product-' + row.rowId"
+                    class="form-control"
+                    formControlName="productId"
+                    [class.is-invalid]="lineMessages(row, 'productId').length > 0"
+                  >
+                    <option [ngValue]="null">{{ i18n.t('selectProductPlaceholder') }}</option>
+                    @for (product of products(); track product.id) {
+                      <option [ngValue]="product.id">
+                        {{ product.code }} — {{ product.name }} ({{ product.unit }})
+                      </option>
+                    }
+                  </select>
+                </label>
+                @if (selectedProductForRow(row.rowId); as selected) {
+                  <div class="line-meta">
+                    <span class="num">{{ i18n.tf('selectedOnHand', qty(selected.quantityOnHand), selected.unit) }}</span>
+                    <span class="num">{{ i18n.tf('selectedAvgCost', cost(selected.averageCost)) }}</span>
+                  </div>
+                }
+                <app-field-errors [messages]="lineMessages(row, 'productId')" />
+              </div>
+
+              <div class="form-group">
+                <label class="field-wrap" [attr.for]="'line-qty-' + row.rowId">
+                  <span class="form-label">{{ i18n.t('fieldQuantity') }}</span>
+                  <input
+                    [id]="'line-qty-' + row.rowId"
+                    class="form-control"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    formControlName="quantity"
+                    [class.is-invalid]="lineMessages(row, 'quantity').length > 0"
+                  />
+                </label>
+                <app-field-errors [messages]="lineMessages(row, 'quantity')" />
+              </div>
+
+              @if (isReceive()) {
+                <div class="form-group">
+                  <label class="field-wrap" [attr.for]="'line-cost-' + row.rowId">
+                    <span class="form-label">{{ i18n.t('fieldUnitCost') }}</span>
+                    <input
+                      [id]="'line-cost-' + row.rowId"
+                      class="form-control"
+                      type="number"
+                      step="any"
+                      inputmode="decimal"
+                      formControlName="unitCost"
+                      [class.is-invalid]="lineMessages(row, 'unitCost').length > 0"
+                    />
+                  </label>
+                  <app-field-errors [messages]="lineMessages(row, 'unitCost')" />
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="form-actions-bar">
+        <button type="button" class="btn btn-secondary" [disabled]="isSubmitting()" (click)="addLine()">
+          + {{ i18n.t('addLine') }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? i18n.t('saving') : isReceive() ? i18n.t('submitReceive') : i18n.t('submitIssue') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

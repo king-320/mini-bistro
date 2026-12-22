@@ -1,0 +1,25 @@
+/* تخطيط شريط الأدوات الخاص بشاشة المنتجات (باقي الأنماط المشتركة في styles.css) */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-end: 1rem;
+}
+
+.toolbar-search {
+  flex: 1 1 16rem;
+  min-inline-size: 12rem;
+}
+
+.toolbar-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.toolbar-size .form-control {
+  inline-size: auto;
+}

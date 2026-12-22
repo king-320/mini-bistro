@@ -1,0 +1,85 @@
+<app-modal-shell [title]="title()" [busy]="isSubmitting()" (closed)="closed.emit()">
+  <dl class="info-grid">
+    <div>
+      <dt>{{ i18n.t('colName') }}</dt>
+      <dd>{{ product().name }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.t('colUnit') }}</dt>
+      <dd>{{ product().unit }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.t('adjSystemQty') }}</dt>
+      <dd class="num">{{ qty(product().quantityOnHand) }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.t('adjAvgCost') }}</dt>
+      <dd class="num">{{ cost(product().averageCost) }}</dd>
+    </div>
+  </dl>
+  <p class="field-hint">{{ i18n.t('adjAvgCostNote') }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (server.error(); as err) {
+      <div class="alert alert-error" role="alert">
+        <strong>{{ err.title }}</strong>
+        <span>{{ err.message }}</span>
+        @if (err.traceId) {
+          <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+        }
+      </div>
+    }
+
+    <div class="form-group">
+      <label class="form-label" for="adj-counted">{{ i18n.t('fieldCounted') }}</label>
+      <input
+        id="adj-counted"
+        class="form-control"
+        type="number"
+        step="any"
+        inputmode="decimal"
+        formControlName="countedQuantity"
+        [class.is-invalid]="messages('countedQuantity').length > 0"
+      />
+      <app-field-errors [messages]="messages('countedQuantity')" />
+    </div>
+
+    @if (diff(); as d) {
+      <div
+        class="diff-preview"
+        [class.is-surplus]="d.kind === 'surplus'"
+        [class.is-shortage]="d.kind === 'shortage'"
+      >
+        <span>{{ i18n.t('adjDiffLabel') }}:</span>
+        <strong class="num">{{ signed(d.value) }}</strong>
+        <span>
+          {{ d.kind === 'surplus' ? i18n.t('adjSurplus') : d.kind === 'shortage' ? i18n.t('adjShortage') : i18n.t('adjNoDiff') }}
+        </span>
+      </div>
+      @if (d.kind === 'none') {
+        <div class="alert alert-warning" role="status">{{ i18n.t('adjNoDiffWarning') }}</div>
+      }
+    }
+
+    <div class="form-group">
+      <label class="form-label" for="adj-reason">{{ i18n.t('fieldReason') }}</label>
+      <textarea
+        id="adj-reason"
+        class="form-control"
+        rows="3"
+        formControlName="reason"
+        [class.is-invalid]="messages('reason').length > 0"
+      ></textarea>
+      <app-field-errors [messages]="messages('reason')" />
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="isSubmitting()" (click)="closed.emit()">
+        {{ i18n.t('cancel') }}
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? i18n.t('saving') : i18n.t('adjSubmit') }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

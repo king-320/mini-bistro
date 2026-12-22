@@ -1,0 +1,160 @@
+<section class="page-card">
+  <div class="page-header">
+    <h1 class="page-title">{{ i18n.t('productsPageTitle') }}</h1>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">
+      + {{ i18n.t('addProduct') }}
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-search">
+      <label class="visually-hidden" for="products-search">{{ i18n.t('searchLabel') }}</label>
+      <input
+        id="products-search"
+        class="form-control"
+        type="search"
+        autocomplete="off"
+        [formControl]="searchControl"
+        [placeholder]="i18n.t('searchPlaceholder')"
+      />
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" role="switch" [checked]="lowStockOnly()" (change)="onLowStockChange($event)" />
+      <span>{{ i18n.t('lowStockOnlyLabel') }}</span>
+    </label>
+
+    <div class="toolbar-size">
+      <label for="products-page-size">{{ i18n.t('pageSizeLabel') }}</label>
+      <select id="products-page-size" class="form-control" (change)="onPageSizeChange($event)">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ err.title }}</strong>
+      <span>{{ err.message }}</span>
+      @if (err.traceId) {
+        <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+      }
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="reload()">{{ i18n.t('retry') }}</button>
+      </div>
+    </div>
+  } @else if (loading() && items().length === 0) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{ i18n.t('loadingProducts') }}</span>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="state-box">
+      <p>{{ hasActiveFilters() ? i18n.t('emptyNoResults') : i18n.t('emptyNoProducts') }}</p>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+          {{ i18n.t('clearFilters') }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap" [class.is-loading]="loading()">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t('colCode') }}</th>
+            <th>{{ i18n.t('colName') }}</th>
+            <th>{{ i18n.t('colUnit') }}</th>
+            <th class="num">{{ i18n.t('colReorder') }}</th>
+            <th class="num">{{ i18n.t('colQty') }}</th>
+            <th class="num">{{ i18n.t('colAvgCost') }}</th>
+            <th>{{ i18n.t('colStatus') }}</th>
+            <th>{{ i18n.t('colActions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of items(); track product.id) {
+            <tr>
+              <td class="code-cell">{{ product.code }}</td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.unit }}</td>
+              <td class="num">{{ qty(product.reorderLevel) }}</td>
+              <td class="num">{{ qty(product.quantityOnHand) }}</td>
+              <td class="num">{{ cost(product.averageCost) }}</td>
+              <td>
+                @if (product.isLowStock) {
+                  <span class="badge badge-low">{{ i18n.t('badgeLow') }}</span>
+                } @else {
+                  <span class="badge badge-ok">{{ i18n.t('badgeOk') }}</span>
+                }
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="adjustTarget.set(product)">
+                    {{ i18n.t('actionAdjust') }}
+                  </button>
+                  <a class="btn btn-ghost btn-sm" [routerLink]="['/products', product.id, 'movements']">
+                    {{ i18n.t('actionMovements') }}
+                  </a>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(product)">
+                    {{ i18n.t('actionEdit') }}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm btn-text-danger" (click)="deleteTarget.set(product)">
+                    {{ i18n.t('actionDelete') }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pagination" aria-label="Pagination">
+      <span class="pagination-summary">
+        {{ i18n.tf('rangeSummary', rangeFrom(), rangeTo(), totalCount()) }}
+      </span>
+      <div class="pagination-controls">
+        <button type="button" class="btn btn-secondary btn-sm" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">
+          {{ i18n.t('prevPage') }}
+        </button>
+        <span>{{ i18n.tf('pageIndicator', page(), totalPages()) }}</span>
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          [disabled]="page() >= totalPages()"
+          (click)="goToPage(page() + 1)"
+        >
+          {{ i18n.t('nextPage') }}
+        </button>
+      </div>
+    </nav>
+  }
+</section>
+
+@if (formModal(); as state) {
+  <app-product-form-modal
+    [mode]="state.mode"
+    [product]="state.product"
+    (saved)="onProductSaved($event)"
+    (closed)="formModal.set(null)"
+  />
+}
+
+@if (adjustTarget(); as target) {
+  <app-adjust-stock-modal
+    [product]="target"
+    (saved)="onAdjusted($event)"
+    (closed)="adjustTarget.set(null)"
+  />
+}
+
+@if (deleteTarget(); as target) {
+  <app-delete-product-modal
+    [product]="target"
+    (deleted)="onDeleted()"
+    (closed)="deleteTarget.set(null)"
+  />
+}

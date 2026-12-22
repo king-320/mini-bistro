@@ -1,0 +1,79 @@
+<section class="page-card">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ i18n.t('valuationPageTitle') }}</h1>
+      <p class="page-description">{{ i18n.t('valuationRuleNote') }}</p>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" [disabled]="loading()" (click)="reload()">
+      {{ i18n.t('refresh') }}
+    </button>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ err.title }}</strong>
+      <span>{{ err.message }}</span>
+      @if (err.traceId) {
+        <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+      }
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="reload()">
+          {{ i18n.t('retry') }}
+        </button>
+      </div>
+    </div>
+  } @else if (loading() && !report()) {
+    <div class="state-box" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{ i18n.t('valuationLoading') }}</span>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="state-box">
+      <p>{{ i18n.t('valuationEmpty') }}</p>
+    </div>
+  } @else {
+    <div class="kpi-grid">
+      <div class="kpi-card is-highlight">
+        <span class="kpi-label">{{ i18n.t('valuationGrandTotal') }}</span>
+        <span class="kpi-value">{{ money(grandTotal()) }}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">{{ i18n.t('valuationProductsCount') }}</span>
+        <span class="kpi-value">{{ items().length }}</span>
+      </div>
+    </div>
+
+    <div class="table-wrap" [class.is-loading]="loading()">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t('colCode') }}</th>
+            <th>{{ i18n.t('colName') }}</th>
+            <th>{{ i18n.t('colUnit') }}</th>
+            <th class="num">{{ i18n.t('colQty') }}</th>
+            <th class="num">{{ i18n.t('colAvgCost') }}</th>
+            <th class="num">{{ i18n.t('colValue') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.productId) {
+            <tr>
+              <td class="code-cell">{{ item.code }}</td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.unit }}</td>
+              <td class="num">{{ qty(item.quantityOnHand) }}</td>
+              <td class="num">{{ cost(item.averageCost) }}</td>
+              <td class="num">{{ money(item.value) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">{{ i18n.t('valuationTotalRow') }}</td>
+            <td class="num">{{ money(grandTotal()) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+</section>

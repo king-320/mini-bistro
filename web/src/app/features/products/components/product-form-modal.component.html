@@ -1,0 +1,79 @@
+<app-modal-shell [title]="title()" [busy]="isSubmitting()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (server.error(); as err) {
+      <div class="alert alert-error" role="alert">
+        <strong>{{ err.title }}</strong>
+        <span>{{ err.message }}</span>
+        @if (err.traceId) {
+          <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+        }
+      </div>
+    }
+
+    <div class="form-group">
+      <label class="form-label" for="pf-code">{{ i18n.t('fieldCode') }}</label>
+      <input
+        id="pf-code"
+        class="form-control uppercase-input"
+        type="text"
+        formControlName="code"
+        autocomplete="off"
+        [class.is-invalid]="messages('code').length > 0"
+      />
+      <p class="field-hint">{{ mode() === 'edit' ? i18n.t('codeReadonlyHint') : i18n.t('codeHint') }}</p>
+      <app-field-errors [messages]="messages('code')" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="pf-name">{{ i18n.t('fieldName') }}</label>
+      <input
+        id="pf-name"
+        class="form-control"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        [class.is-invalid]="messages('name').length > 0"
+      />
+      <app-field-errors [messages]="messages('name')" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="pf-unit">{{ i18n.t('fieldUnit') }}</label>
+        <input
+          id="pf-unit"
+          class="form-control"
+          type="text"
+          formControlName="unit"
+          autocomplete="off"
+          [placeholder]="i18n.t('unitPlaceholder')"
+          [class.is-invalid]="messages('unit').length > 0"
+        />
+        <app-field-errors [messages]="messages('unit')" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pf-reorder">{{ i18n.t('fieldReorder') }}</label>
+        <input
+          id="pf-reorder"
+          class="form-control"
+          type="number"
+          step="any"
+          inputmode="decimal"
+          formControlName="reorderLevel"
+          [class.is-invalid]="messages('reorderLevel').length > 0"
+        />
+        <app-field-errors [messages]="messages('reorderLevel')" />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="isSubmitting()" (click)="closed.emit()">
+        {{ i18n.t('cancel') }}
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? i18n.t('saving') : i18n.t('save') }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

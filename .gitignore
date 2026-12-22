@@ -1,0 +1,27 @@
+# .NET / Visual Studio
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# SQLite databases & WAL companion files
+*.db
+*.db-wal
+*.db-shm
+
+# Angular / Node
+web/node_modules/
+web/dist/
+web/.angular/
+coverage/
+*.log
+npm-debug.log*
+
+# OS / Local editor tooling
+.DS_Store
+Thumbs.db
+.hintrc
+**/.vscode/*
+!web/.vscode/settings.json

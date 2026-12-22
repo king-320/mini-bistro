@@ -1,0 +1,105 @@
+<div class="app-shell">
+  <aside id="app-sidebar" class="app-sidebar" [class.is-open]="mobileNavOpen()">
+    <div class="sidebar-header">
+      <a class="brand" routerLink="/products" (click)="closeMobileNav()">
+        <span class="brand-mark" aria-hidden="true">MS</span>
+        <span class="brand-text">
+          <span class="brand-name">{{ i18n.t('brand') }}</span>
+          <span class="brand-subtitle">{{ i18n.t('brandSubtitle') }}</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="sidebar-close"
+        (click)="closeMobileNav()"
+        [attr.aria-label]="i18n.t('close')"
+      >
+        ×
+      </button>
+    </div>
+
+    <nav class="main-nav" [attr.aria-label]="i18n.t('navMenuAria')">
+      <a routerLink="/products" routerLinkActive="is-active" (click)="closeMobileNav()">
+        {{ i18n.t('navProducts') }}
+      </a>
+      <a routerLink="/stock/receive" routerLinkActive="is-active" (click)="closeMobileNav()">
+        {{ i18n.t('navReceive') }}
+      </a>
+      <a routerLink="/stock/issue" routerLinkActive="is-active" (click)="closeMobileNav()">
+        {{ i18n.t('navIssue') }}
+      </a>
+      <a routerLink="/movements" routerLinkActive="is-active" (click)="closeMobileNav()">
+        {{ i18n.t('navMovements') }}
+      </a>
+      <a routerLink="/reports/valuation" routerLinkActive="is-active" (click)="closeMobileNav()">
+        {{ i18n.t('navValuation') }}
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="lang-btn"
+        (click)="i18n.toggleLanguage()"
+        [attr.aria-label]="i18n.t('switchLanguageAria')"
+      >
+        {{ i18n.t('switchLanguage') }}
+      </button>
+    </div>
+  </aside>
+
+  @if (mobileNavOpen()) {
+    <div class="sidebar-backdrop" (click)="closeMobileNav()" aria-hidden="true"></div>
+  }
+
+  <div class="app-content">
+    <header class="mobile-topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-controls="app-sidebar"
+        [attr.aria-expanded]="mobileNavOpen()"
+        [attr.aria-label]="i18n.t('toggleMenuAria')"
+        (click)="toggleMobileNav()"
+      >
+        ☰
+      </button>
+
+      <a class="brand brand-compact" routerLink="/products">
+        <span class="brand-mark" aria-hidden="true">MS</span>
+        <span class="brand-name">{{ i18n.t('brand') }}</span>
+      </a>
+
+      <button
+        type="button"
+        class="lang-btn lang-btn-compact"
+        (click)="i18n.toggleLanguage()"
+        [attr.aria-label]="i18n.t('switchLanguageAria')"
+      >
+        {{ i18n.t('switchLanguage') }}
+      </button>
+    </header>
+
+    <main class="app-main">
+      <router-outlet />
+    </main>
+  </div>
+
+  @if (notifications.notifications().length > 0) {
+    <div class="toast-region" role="status" aria-live="polite">
+      @for (item of notifications.notifications(); track item.id) {
+        <div class="toast-item" [class]="'toast-item toast-' + item.kind">
+          <span class="toast-message">{{ item.message }}</span>
+          <button
+            type="button"
+            class="toast-close"
+            (click)="notifications.dismiss(item.id)"
+            [attr.aria-label]="i18n.t('dismissToastAria')"
+          >
+            ×
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

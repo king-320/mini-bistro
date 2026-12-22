@@ -1,0 +1,25 @@
+/* تخطيط شريط اختيار المنتج في شاشة الحركات (باقي الأنماط المشتركة في styles.css) */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+  margin-block-end: 1rem;
+}
+
+.toolbar-select {
+  flex: 1 1 18rem;
+  min-inline-size: 14rem;
+}
+
+.toolbar-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.toolbar-size .form-control {
+  inline-size: auto;
+}

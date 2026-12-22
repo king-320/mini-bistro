@@ -1,0 +1,171 @@
+<section class="page-card">
+  <div class="page-header">
+    <h1 class="page-title">{{ i18n.t('movementsPageTitle') }}</h1>
+    @if (selectedProductId() && !error()) {
+      <button type="button" class="btn btn-secondary btn-sm" [disabled]="loading()" (click)="reload()">
+        {{ i18n.t('refresh') }}
+      </button>
+    }
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-select">
+      <label class="form-label" for="movements-product">{{ i18n.t('movementsSelectProduct') }}</label>
+      <select
+        id="movements-product"
+        class="form-control"
+        [value]="selectedProductId() ?? ''"
+        [disabled]="productsLoading() && products().length === 0"
+        (change)="onProductSelect($event)"
+      >
+        <option value="">{{ i18n.t('selectProductPlaceholder') }}</option>
+        @for (product of products(); track product.id) {
+          <option [value]="product.id">
+            {{ product.code }} — {{ product.name }} ({{ product.unit }})
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (selectedProductId()) {
+      <div class="toolbar-size">
+        <label for="movements-page-size">{{ i18n.t('pageSizeLabel') }}</label>
+        <select id="movements-page-size" class="form-control" (change)="onPageSizeChange($event)">
+          @for (size of pageSizeOptions; track size) {
+            <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+
+  @if (productsError(); as pErr) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ pErr.title }}</strong>
+      <span>{{ pErr.message }}</span>
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="loadProducts()">
+          {{ i18n.t('retry') }}
+        </button>
+      </div>
+    </div>
+  } @else if (productsTruncated()) {
+    <div class="alert alert-warning" role="status">
+      {{ i18n.tf('productsTruncatedWarning', productsTotalCount(), products().length) }}
+    </div>
+  }
+
+  @if (invalidRouteId()) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ i18n.t('movementsInvalidIdTitle') }}</strong>
+      <span>{{ i18n.t('movementsInvalidIdDesc') }}</span>
+      <div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="goBackToSelector()">
+          {{ i18n.t('movementsBackToSelect') }}
+        </button>
+      </div>
+    </div>
+  } @else if (!selectedProductId()) {
+    <div class="state-box">
+      <p>{{ i18n.t('movementsNoSelection') }}</p>
+    </div>
+  } @else if (error(); as err) {
+    <div class="alert alert-error" role="alert">
+      <strong>{{ err.title }}</strong>
+      <span>{{ err.message }}</span>
+      @if (err.traceId) {
+        <small>{{ i18n.t('traceIdLabel') }}: {{ err.traceId }}</small>
+      }
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="reload()">
+          {{ i18n.t('retry') }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="goBackToSelector()">
+          {{ i18n.t('movementsBackToSelect') }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    @if (activeProductSummary(); as summary) {
+      <div class="product-banner">
+        <div>
+          <strong class="code-cell">{{ summary.code }}</strong>
+          <span> — {{ summary.name }}</span>
+          @if (!summary.inDropdown) {
+            <p class="field-hint">
+              {{ i18n.tf('movementsProductOutsideList', products().length, selectedProductId()!) }}
+            </p>
+          }
+        </div>
+        @if (summary.quantityOnHand !== null && summary.averageCost !== null) {
+          <div class="page-actions">
+            <span class="num">{{ i18n.tf('selectedOnHand', qty(summary.quantityOnHand), summary.unit) }}</span>
+            <span class="num">{{ i18n.tf('selectedAvgCost', cost(summary.averageCost)) }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    @if (loading() && items().length === 0) {
+      <div class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{{ i18n.t('movementsLoading') }}</span>
+      </div>
+    } @else if (items().length === 0) {
+      <div class="state-box">
+        <p>{{ i18n.t('movementsEmpty') }}</p>
+      </div>
+    } @else {
+      <div class="table-wrap" [class.is-loading]="loading()">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ i18n.t('colDate') }}</th>
+              <th>{{ i18n.t('colType') }}</th>
+              <th class="num">{{ i18n.t('colSignedQty') }}</th>
+              <th class="num">{{ i18n.t('colUnitCost') }}</th>
+              <th>{{ i18n.t('colReference') }}</th>
+              <th>{{ i18n.t('colReason') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (movement of items(); track movement.id) {
+              <tr>
+                <td class="num">{{ dateText(movement.createdAt) }}</td>
+                <td>
+                  <span [class]="typeBadgeClass(movement.type)">{{ typeLabel(movement.type) }}</span>
+                </td>
+                <td class="num" [class.qty-positive]="movement.quantity > 0" [class.qty-negative]="movement.quantity < 0">
+                  {{ signedQty(movement.quantity) }}
+                </td>
+                <td class="num">{{ cost(movement.unitCost) }}</td>
+                <td [class.cell-muted]="!movement.reference">{{ movement.reference || '—' }}</td>
+                <td [class.cell-muted]="!movement.reason">{{ movement.reason || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pagination" aria-label="Pagination">
+        <span class="pagination-summary">
+          {{ i18n.tf('rangeSummary', rangeFrom(), rangeTo(), totalCount()) }}
+        </span>
+        <div class="pagination-controls">
+          <button type="button" class="btn btn-secondary btn-sm" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">
+            {{ i18n.t('prevPage') }}
+          </button>
+          <span>{{ i18n.tf('pageIndicator', page(), totalPages()) }}</span>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            {{ i18n.t('nextPage') }}
+          </button>
+        </div>
+      </nav>
+    }
+  }
+</section>
