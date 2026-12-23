@@ -14,13 +14,12 @@
       <select
         id="movements-product"
         class="form-control"
-        [value]="selectedProductId() ?? ''"
         [disabled]="productsLoading() && products().length === 0"
         (change)="onProductSelect($event)"
       >
-        <option value="">{{ i18n.t('selectProductPlaceholder') }}</option>
+        <option value="" [selected]="selectedProductId() === null">{{ i18n.t('selectProductPlaceholder') }}</option>
         @for (product of products(); track product.id) {
-          <option [value]="product.id">
+          <option [value]="product.id" [selected]="product.id === selectedProductId()">
             {{ product.code }} — {{ product.name }} ({{ product.unit }})
           </option>
         }
@@ -131,12 +130,12 @@
           <tbody>
             @for (movement of items(); track movement.id) {
               <tr>
-                <td class="num">{{ dateText(movement.createdAt) }}</td>
+                <td class="num"><span class="bidi-ltr" dir="ltr">{{ dateText(movement.createdAt) }}</span></td>
                 <td>
                   <span [class]="typeBadgeClass(movement.type)">{{ typeLabel(movement.type) }}</span>
                 </td>
                 <td class="num" [class.qty-positive]="movement.quantity > 0" [class.qty-negative]="movement.quantity < 0">
-                  {{ signedQty(movement.quantity) }}
+                  <span class="bidi-ltr" dir="ltr">{{ signedQty(movement.quantity) }}</span>
                 </td>
                 <td class="num">{{ cost(movement.unitCost) }}</td>
                 <td [class.cell-muted]="!movement.reference">{{ movement.reference || '—' }}</td>

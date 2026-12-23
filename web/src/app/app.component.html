@@ -45,6 +45,7 @@
       <a
         routerLink="/products"
         routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
         (click)="closeMobileNav()"
         [title]="sidebarCollapsed() ? i18n.t('navProducts') : ''"
       >
@@ -85,7 +86,7 @@
       </a>
       <a
         routerLink="/movements"
-        routerLinkActive="is-active"
+        [class.is-active]="isMovementsRoute()"
         (click)="closeMobileNav()"
         [title]="sidebarCollapsed() ? i18n.t('navMovements') : ''"
       >
@@ -164,6 +165,19 @@
     </header>
 
     <main class="app-main">
+      @if (showBackButton()) {
+        <div class="page-back-bar">
+          <button
+            type="button"
+            class="btn btn-back"
+            (click)="goBack()"
+            [attr.aria-label]="i18n.t('backBtnAria')"
+          >
+            <span class="back-arrow" aria-hidden="true">{{ backArrow() }}</span>
+            <span>{{ i18n.t('backBtn') }}</span>
+          </button>
+        </div>
+      }
       <router-outlet />
     </main>
   </div>
